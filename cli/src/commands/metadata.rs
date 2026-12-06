@@ -3,9 +3,9 @@
 // see LICENSE for license details.
 
 use crate::utils::{FileOrUrl, validate_url_security};
-use clap::Parser as ClapParser;
+use clap::{Parser as ClapParser, ValueEnum};
 use codec::{Decode, Encode};
-use color_eyre::eyre::{self, bail};
+use color_eyre::eyre::bail;
 use frame_metadata::{RuntimeMetadata, RuntimeMetadataPrefixed};
 use std::{io::Write, path::PathBuf};
 use subxt_utils_stripmetadata::StripMetadata;
@@ -15,9 +15,9 @@ use subxt_utils_stripmetadata::StripMetadata;
 pub struct Opts {
     #[command(flatten)]
     file_or_url: FileOrUrl,
-    /// The format of the metadata to display: `json`, `hex` or `bytes`.
-    #[clap(long, short, default_value = "bytes")]
-    format: String,
+    /// The format of the metadata to display.
+    #[clap(long, short, value_enum, default_value = "bytes")]
+    format: OutputFormat,
     /// Generate a subset of the metadata that contains only the
     /// types needed to represent the provided pallets.
     ///
@@ -38,6 +38,13 @@ pub struct Opts {
     /// Allow insecure URLs e.g. URLs starting with ws:// or http:// without SSL encryption
     #[clap(long, short)]
     allow_insecure: bool,
+}
+
+#[derive(Debug, Clone, ValueEnum)]
+enum OutputFormat {
+    Json,
+    Hex,
+    Bytes,
 }
 
 pub async fn run(opts: Opts, output: &mut impl Write) -> color_eyre::Result<()> {
@@ -74,25 +81,21 @@ pub async fn run(opts: Opts, output: &mut impl Write) -> color_eyre::Result<()> 
         None => Box::new(output),
     };
 
-    match opts.format.as_str() {
-        "json" => {
+    match opts.format {
+        OutputFormat::Json => {
             let json = serde_json::to_string_pretty(&metadata)?;
             write!(output, "{json}")?;
             Ok(())
         }
-        "hex" => {
+        OutputFormat::Hex => {
             let hex_data = format!("0x{}", hex::encode(metadata.encode()));
             write!(output, "{hex_data}")?;
             Ok(())
         }
-        "bytes" => {
+        OutputFormat::Bytes => {
             let bytes = metadata.encode();
             output.write_all(&bytes)?;
             Ok(())
         }
-        _ => Err(eyre::eyre!(
-            "Unsupported format `{}`, expected `json`, `hex` or `bytes`",
-            opts.format
-        )),
     }
 }
