@@ -56,3 +56,4 @@ smoldot = { workspace = true, optional = true }
 [dev-dependencies]
 strip-ansi-escapes = { workspace = true }
 pretty_assertions = { workspace = true }
+tempfile = "3.19.1"

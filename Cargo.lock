@@ -5772,6 +5772,7 @@ dependencies = [
  "subxt-utils-fetchmetadata",
  "subxt-utils-stripmetadata",
  "syn 2.0.101",
+ "tempfile",
  "thiserror 2.0.12",
  "tokio",
 ]
