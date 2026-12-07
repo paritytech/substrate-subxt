@@ -216,7 +216,27 @@ impl ModuleError {
         self.bytes[1]
     }
 
-    /// Attempts to decode the ModuleError into the top outer Error enum.
+    /// Decode this pallet error into the runtime's outer error enum.
+    ///
+    /// Pass the `Error` type generated at the root of your runtime module. Its
+    /// outer variant identifies the pallet and the inner value gives the error.
+    ///
+    /// ```rust
+    /// # #[subxt::subxt(runtime_metadata_path = "../artifacts/polkadot_metadata_small.scale")]
+    /// # mod polkadot {}
+    /// # fn handle(error: &subxt::error::ModuleError) -> Result<(), subxt::Error> {
+    /// match error.as_root_error::<polkadot::Error>()? {
+    ///     polkadot::Error::Balances(polkadot::balances::Error::InsufficientBalance) => {
+    ///         println!("The account has too little balance for this transfer");
+    ///     }
+    ///     other => println!("Pallet error: {other:?}"),
+    /// }
+    /// # Ok(())
+    /// # }
+    /// ```
+    ///
+    /// See [handling transaction errors](crate::transactions#handling-transaction-errors)
+    /// for how to obtain a [`ModuleError`] from a failed transaction.
     pub fn as_root_error<E: DecodeAsType>(&self) -> Result<E, ModuleErrorDecodeError> {
         let decoded = E::decode_as_type(
             &mut &self.bytes[..],
