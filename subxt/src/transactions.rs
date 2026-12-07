@@ -1,6 +1,19 @@
 //! This module exposes [`TransactionsClient`], which has methods for constructing and submitting
 //! transactions. It's created by calling [`crate::client::ClientAtBlock::transactions()`], or
 //! [`crate::client::ClientAtBlock::tx()`] for short.
+//!
+//! ## Handling transaction errors
+//!
+//! A transaction can reach a finalized block and still fail during execution.
+//! In that case, [`TransactionProgress::wait_for_finalized_success`] returns
+//! [`TransactionEventsError::ExtrinsicFailed`](crate::error::TransactionEventsError::ExtrinsicFailed)
+//! inside [`TransactionFinalizedSuccessError::SuccessError`](crate::error::TransactionFinalizedSuccessError::SuccessError).
+//!
+//! Match the dispatch error before decoding it. A failed transfer, for example,
+//! can report a general token error or a pallet-specific error. Only the latter
+//! needs [`ModuleError::as_root_error`](crate::error::ModuleError::as_root_error).
+//!
+#![doc = concat!("See the [failed transfer example](https://github.com/paritytech/subxt/blob/", env!("SUBXT_REF"), "/subxt/examples/transaction_errors.rs).")]
 
 mod account_nonce;
 mod default_params;
