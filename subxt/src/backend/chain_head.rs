@@ -104,14 +104,16 @@ impl<T: Config> ChainHeadBackendBuilder<T> {
         self
     }
 
-    /// A low-level API to build the backend and driver which requires polling the driver for the backend
-    /// to make progress.
+    /// Build a backend and a driver that you poll on your own runtime.
     ///
-    /// This is useful if you want to manage the driver yourself, for example if you want to run it in on
-    /// a specific runtime.
+    /// Start polling the driver before using the backend. An error is an item in the
+    /// stream. Keep polling until the stream returns `None` so that the backend can
+    /// notify its subscribers when it stops.
     ///
-    /// If you just want to run the driver in the background until completion in on the default runtime,
-    /// use [`ChainHeadBackendBuilder::build_with_background_driver`] instead.
+    #[doc = concat!("See the [manual driver example](https://github.com/paritytech/subxt/blob/", env!("SUBXT_REF"), "/subxt/examples/chain_head_driver.rs).")]
+    ///
+    /// To run the driver on the default runtime, use
+    /// [`ChainHeadBackendBuilder::build_with_background_driver`].
     pub fn build(
         self,
         client: impl Into<RpcClient>,
